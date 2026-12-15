@@ -67,8 +67,8 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
 
-          # Stage 8: Push image (only after all scans pass, only on push)
-push:
+ # Stage 8: Push image (only after all scans pass, only on push)
+  push:
     name: 5. Push image to ECR
     needs: image-scan
     if: github.event_name == 'push'
@@ -95,9 +95,15 @@ push:
             ${{ steps.ecr.outputs.registry }}/flask-cicd2:${{ github.sha }}
             ${{ steps.ecr.outputs.registry }}/flask-cicd2:latest
 
-
   # Stage 9-12: Approval + deploy to EC2
-         env:
+  deploy:
+    name: 6. Deploy to EC2
+    needs: push
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        env:
           SSH_KEY: ${{ secrets.PRIVATE_KEY }}
           HOST: ${{ secrets.SERVER_HOST }}
           EC2_USER: ${{ secrets.SERVER_USER }}
@@ -118,6 +124,11 @@ push:
              && (docker rm -f app || true) \
              && docker run -d --name app -p 80:5000 --restart unless-stopped '$IMAGE' \
              && docker image prune -f"
+
+      - name: Smoke test
+        env:
+          HOST: ${{ secrets.SERVER_HOST }}
+        run: curl --fail --retry 5 --retry-delay 5 --retry-all-errors "http://$HOST/"
 
         
 # bash script to run on server
