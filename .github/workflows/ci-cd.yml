@@ -96,11 +96,14 @@ jobs:
             ${{ steps.ecr.outputs.registry }}/flask-cicd2:latest
 
   # Stage 9-12: Approval + deploy to EC2
+
+  # Stage 9-12: Approval + deploy to EC2
   deploy:
     name: 6. Deploy to EC2
     needs: push
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Deploy over SSH
         env:
