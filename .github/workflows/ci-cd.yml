@@ -103,7 +103,6 @@ jobs:
     needs: push
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: production
     steps:
       - name: Deploy over SSH
         env:
